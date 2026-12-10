@@ -28,11 +28,15 @@ export interface CollectionRef {
 export interface Movie {
   id: string;
   name: string;
+  item_type: "Movie" | "Series";
   tags: string[];
   official_rating: string | null;
   date_created: string | null;
   collections: CollectionRef[];
 }
+
+/** Which kind of items to work on; "all" = movies and series. */
+export type ItemKind = "all" | "Movie" | "Series";
 
 export interface Collection {
   id: string;

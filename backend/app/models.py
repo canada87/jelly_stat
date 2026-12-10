@@ -12,6 +12,7 @@ class CollectionRef(BaseModel):
 class Movie(BaseModel):
     id: str
     name: str
+    item_type: Literal["Movie", "Series"] = "Movie"
     tags: list[str] = []
     official_rating: Optional[str] = None
     date_created: Optional[datetime] = None
@@ -31,7 +32,7 @@ class Library(BaseModel):
 
 class FilterCondition(BaseModel):
     kind: Literal["condition"] = "condition"
-    field: Literal["name", "tags", "officialRating", "dateCreated", "collection"]
+    field: Literal["name", "tags", "officialRating", "dateCreated", "collection", "itemType"]
     op: Literal["include", "exclude", "before", "after", "on"]
     value: str
 

@@ -62,6 +62,7 @@ class JellyfinClient:
         return Movie(
             id=raw["Id"],
             name=raw.get("Name", ""),
+            item_type=raw.get("Type", "Movie"),
             tags=raw.get("Tags", []) or [],
             official_rating=raw.get("OfficialRating"),
             date_created=raw.get("DateCreated"),
@@ -72,7 +73,7 @@ class JellyfinClient:
         resp = await self._client.get(
             f"/Users/{user_id}/Items",
             params={
-                "IncludeItemTypes": "Movie",
+                "IncludeItemTypes": "Movie,Series",
                 "Recursive": "true",
                 "Fields": "Tags,DateCreated,ProviderIds",
             },
@@ -94,7 +95,7 @@ class JellyfinClient:
         user_id = await self._get_admin_user_id()
         resp = await self._client.get(
             f"/Users/{user_id}/Items",
-            params={"ParentId": collection_id, "IncludeItemTypes": "Movie"},
+            params={"ParentId": collection_id, "IncludeItemTypes": "Movie,Series"},
         )
         self._raise_for_status(resp)
         return [item["Id"] for item in resp.json().get("Items", [])]

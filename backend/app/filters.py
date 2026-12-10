@@ -16,6 +16,10 @@ def _eval_condition(cond: FilterCondition, movie: Movie) -> bool:
         in_collection = cond.value.lower() in (c.name.lower() for c in movie.collections)
         return in_collection if cond.op == "include" else not in_collection
 
+    if cond.field == "itemType":
+        matches = movie.item_type.lower() == cond.value.lower()
+        return matches if cond.op == "include" else not matches
+
     if cond.field == "officialRating":
         matches = (movie.official_rating or "") == cond.value
         return matches if cond.op == "include" else not matches

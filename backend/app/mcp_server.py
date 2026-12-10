@@ -14,7 +14,8 @@ from app.filters import apply_filter
 from app.models import BulkEditRequest, Collection, FilterNode, Movie
 
 INSTRUCTIONS = """\
-Tools for a Jellyfin movie library: list movies, filter them, and bulk-edit tags, parental rating
+Tools for a Jellyfin library of movies and TV series (whole series, not episodes; both are called
+"movies" in tool names): list them, filter them, and bulk-edit tags, parental rating
 and collection membership. Changes are written straight to Jellyfin.
 
 Filters are a JSON tree, the same one the jelly_stat web UI builds:
@@ -24,6 +25,7 @@ Filters are a JSON tree, the same one the jelly_stat web UI builds:
   - field "officialRating": op "include"/"exclude", exact parental rating (e.g. "PG-13")
   - field "collection": op "include"/"exclude", case-insensitive exact collection name
   - field "dateCreated" (date added): op "before"/"after"/"on", value "YYYY-MM-DD"
+  - field "itemType": op "include"/"exclude", value "Movie" or "Series"
 - group: {"kind": "group", "operator": "AND" | "OR", "children": [conditions or groups]}
 
 Typical flow: library_overview to learn the existing tags, ratings and collections; search_movies
@@ -55,6 +57,7 @@ def _movie_out(m: Movie) -> dict[str, Any]:
     return {
         "id": m.id,
         "name": m.name,
+        "type": m.item_type,
         "tags": m.tags,
         "official_rating": m.official_rating,
         "date_added": m.date_created.date().isoformat() if m.date_created else None,

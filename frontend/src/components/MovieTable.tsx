@@ -72,7 +72,7 @@ export default function MovieTable({ movies, selected, onSelectionChange }: Prop
     return (
       <div className="empty-state">
         <IconFilm />
-        <p>No movies match these filters.</p>
+        <p>Nothing matches these filters.</p>
         <p className="muted">Adjust or remove a condition and search again.</p>
       </div>
     );
@@ -104,7 +104,7 @@ export default function MovieTable({ movies, selected, onSelectionChange }: Prop
                   type="checkbox"
                   checked={allSelected}
                   onChange={toggleAll}
-                  aria-label={`Select all ${movies.length} movies`}
+                  aria-label={`Select all ${movies.length} items`}
                 />
               </th>
               <th scope="col" className="col-cover">
@@ -146,6 +146,7 @@ export default function MovieTable({ movies, selected, onSelectionChange }: Prop
                   </td>
                   <th scope="row" className="cell-name">
                     {m.name}
+                    {m.item_type === "Series" && <span className="chip chip-type">Series</span>}
                   </th>
                   <td>
                     {m.tags.length > 0 ? (

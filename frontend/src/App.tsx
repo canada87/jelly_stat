@@ -4,8 +4,10 @@ import BulkEditPanel from "./components/BulkEditPanel";
 import FilterBuilder from "./components/FilterBuilder";
 import { IconAlert, IconRefresh, IconSearch, Spinner } from "./components/Icons";
 import MovieTable from "./components/MovieTable";
-import type { Collection, FilterGroup, Movie } from "./types";
+import type { Collection, FilterGroup, ItemKind, Movie } from "./types";
 import { newGroup } from "./types";
+
+const KIND_LABELS: Record<ItemKind, string> = { Movie: "Movies", Series: "Series", all: "Both" };
 
 export default function App() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -15,6 +17,7 @@ export default function App() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [hasSearched, setHasSearched] = useState(false);
   const [collections, setCollections] = useState<Collection[]>([]);
+  const [kind, setKind] = useState<ItemKind>("all");
 
   // Only feeds suggestions and the bulk-edit picker; a failure here is non-fatal.
   const loadCollections = () =>
@@ -26,11 +29,11 @@ export default function App() {
     loadCollections();
   }, []);
 
-  const search = async (refresh = false) => {
+  const search = async (refresh = false, k: ItemKind = kind) => {
     setLoading(refresh ? "refresh" : "search");
     setError(null);
     try {
-      const data = await filterMovies(filter.children.length > 0 ? filter : null, refresh);
+      const data = await filterMovies(filter.children.length > 0 ? filter : null, refresh, k);
       setMovies(data);
       setSelected(new Set());
       setHasSearched(true);
@@ -52,12 +55,30 @@ export default function App() {
       <div className="app">
         <header className="app-header">
           <h1>jelly_stat</h1>
+          <fieldset className="segmented" disabled={busy}>
+            <legend className="visually-hidden">Work on</legend>
+            {(["Movie", "Series", "all"] as ItemKind[]).map((k) => (
+              <label key={k}>
+                <input
+                  type="radio"
+                  name="item-kind"
+                  checked={kind === k}
+                  onChange={() => {
+                    setKind(k);
+                    // Re-run at once so the selection never holds items of the other kind.
+                    if (hasSearched) search(false, k);
+                  }}
+                />
+                {KIND_LABELS[k]}
+              </label>
+            ))}
+          </fieldset>
           <button
             type="button"
             className="btn btn-secondary"
             onClick={() => search(true)}
             disabled={busy}
-            title="Reload the movie list from Jellyfin, bypassing the cache"
+            title="Reload the list from Jellyfin, bypassing the cache"
           >
             {loading === "refresh" ? <Spinner /> : <IconRefresh />}
             Refresh from Jellyfin
@@ -79,7 +100,7 @@ export default function App() {
                   {loading === "search" ? <Spinner /> : <IconSearch />}
                   Search
                 </button>
-                <span className="muted">Leave the filters empty to list every movie.</span>
+                <span className="muted">Leave the filters empty to list everything.</span>
               </div>
             </form>
           </section>
@@ -95,11 +116,11 @@ export default function App() {
 
           <section id="results" aria-labelledby="results-title" aria-busy={busy}>
             <h2 id="results-title">
-              Movies
+              {kind === "all" ? "Movies & series" : KIND_LABELS[kind]}
               {hasSearched && <span className="count">{movies.length}</span>}
             </h2>
             {busy && !hasSearched ? (
-              <div className="skeleton-list" aria-label="Loading movies" role="status">
+              <div className="skeleton-list" aria-label="Loading" role="status">
                 {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} className="skeleton-row" />
                 ))}
@@ -109,7 +130,7 @@ export default function App() {
                 <MovieTable movies={movies} selected={selected} onSelectionChange={setSelected} />
               </div>
             ) : (
-              <p className="muted">Set up your filters (or none) and press Search to see movies.</p>
+              <p className="muted">Set up your filters (or none) and press Search to see results.</p>
             )}
           </section>
         </main>
